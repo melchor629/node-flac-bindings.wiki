@@ -1,0 +1,9 @@
+Sections
+===
+ - [bindings.encoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.encoder)
+ - [bindings.decoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.decoder)
+ - [bindings.format](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format)
+ - [bindings.metadata0](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata0)
+ - [bindings.metadata1](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata1)
+ - [bindings.metadata2](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata2)
+ - [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata)
