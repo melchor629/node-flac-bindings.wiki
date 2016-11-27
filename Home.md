@@ -7,3 +7,7 @@ Sections
  - [bindings.metadata1](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata1)
  - [bindings.metadata2](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata2)
  - [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata)
+ - [StreamEncoder](https://github.com/melchor629/node-flac-bindings/wiki/streamencoder)
+ - [FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/fileencoder)
+ - [StreamDecoder](https://github.com/melchor629/node-flac-bindings/wiki/streamdecoder]
+ - [FileDecoder](https://github.com/melchor629/node-flac-bindings/wiki/filedecoder)
