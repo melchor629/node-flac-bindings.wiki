@@ -32,3 +32,9 @@ Returns the channel assignment of the stream. Values are from [bindings.format.C
 
 ## Number StreamDecoder.getBitsPerSample()
 Gets the bits per sample of the stream.
+
+## Event `metadata`
+
+When some metadata has been read, is emitted in a event and it passes an JS representation of it.
+
+  [1]: https://nodejs.org/api/stream.html#stream_duplex_and_transform_streams
