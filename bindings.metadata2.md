@@ -71,7 +71,7 @@ Points the iterator to the previous block, if it's not in the beginning.
 
 Get the type of the metadata block at the current position. The value can be converted to string using [bindings.metadata.MetadataTypeString](#).
 
-### Buffer iterator_get_block(Buffer iterator)
+### Object iterator_get_block(Buffer iterator)
 [FLAC__metadata_iterator_get_block()][15]
 
 Returns the current metadata block. You can convert the reference to an js Object using [bindings.metadata.convertToJsObject](#). But **any changes** you make on the js object **will not be reflected** in the chain, so you must save it with [bindings.metadata2.iterator_set_block()](#boolean-iterator_set_block(buffer-iterator-object-metadata)).
