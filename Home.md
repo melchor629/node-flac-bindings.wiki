@@ -12,3 +12,11 @@ Sections
  - [FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/fileencoder)
  - [StreamDecoder](https://github.com/melchor629/node-flac-bindings/wiki/streamdecoder)
  - [FileDecoder](https://github.com/melchor629/node-flac-bindings/wiki/filedecoder)
+
+Guides
+===
+ - [Using metadata APIs with the bindings](https://github.com/melchor629/node-flac-bindings/wiki/using-metadata-apis-with-the-bindings]
+ - [Using the StreamEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamencoder)
+ - [Using the FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-fileencoder)
+ - [Using the StreamDecoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamdecoder)
+ - [Using the FileDecoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-filedecoder)
