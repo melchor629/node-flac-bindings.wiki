@@ -47,8 +47,8 @@ Has nothing inside it. It's only a padding block :)
 
 ### [FLAC__StreamMetadata_Application][4]
 
- - Buffer `id` _contains a copy of the 4 byte in the buffer_
- - Buffer `data` _contains the data, its length is determined by the length attribute in the StreamMetadata object_
+ - Buffer `id` _contains the 4 byte in the buffer. Any modifications on this will affect the real one. If you change the buffer, you will lost the access to the array._
+ - Buffer `data` _contains the data, its length is determined by the length attribute in the StreamMetadata object._
 
 ### [FLAC__StreamMetadata_SeekPoint][5]
 
@@ -58,7 +58,7 @@ Has nothing inside it. It's only a padding block :)
 
 ### [FLAC__StreamMetadata_SeekTable][6]
 
- - Array `points` *an array of FLAC__StreamMetadata_SeekPoints*
+ - Array `points` *an array of FLAC__StreamMetadata_SeekPoints. Adding or deleting elements on this array __won't affect the C struct__. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in the elements inside will, instead, modify the C struct.*
 
 ### [FLAC__StreamMetadata_VorbisComment_Entry][7]
 
@@ -67,7 +67,7 @@ This is really a String. But is special. Has a format that follows [this specifi
 ### [FLAC__StreamMetadata_VorbisComment][9]
 
  - String `vendor_string` *this is really a VorbisComment_Entry*
- - Array `comments` *an array of VorbisComment_Entry, so an array of Strings*
+ - Array `comments` *an array of VorbisComment_Entry, so an array of Strings. All changes to the items or the array must be done using the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/). Changes to the object itself will not affect the C struct.*
 
 ### [FLAC__StreamMetadata_CueSheet_Index][10]
 
@@ -81,14 +81,14 @@ This is really a String. But is special. Has a format that follows [this specifi
  - Number `type` _only can store 0 or 1_
  - Number `pre_emphasis` _only can store 0 or 1_
  - String `isrc` _always 12 alpha-numeric characters_
- - Array `indices` *an array of FLAC__StreamMetadata_CueSheet_Index*
+ - Array `indices` *an array of FLAC__StreamMetadata_CueSheet_Index. Adding or deleting elements on this array __won't affect the C struct__. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in the elements inside will, instead, modify the C struct.*
 
 ### [FLAC__StreamMetadata_CueSheet][12]
 
  - String `media_catalog_number` _a string from 0 to 128 bytes (not chars)_
  - Number `lead_in` _there's a limitation: only signed 48 bit can be stored and retrieve from it (V8 limitation)_
  - Boolean `is_cd`
- - Array `tracks` *an array of FLAC__StreamMetadata_CueSheet_Track*
+ - Array `tracks` *an array of FLAC__StreamMetadata_CueSheet_Track. Adding or deleting elements on this array __won't affect the C struct__. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in the elements inside will, instead, modify the C struct.*
 
 ### [FLAC__StreamMetadata_Picture][13]
 
