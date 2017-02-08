@@ -15,7 +15,7 @@ Sections
 
 Guides
 ===
- - [Using metadata APIs with the bindings](https://github.com/melchor629/node-flac-bindings/wiki/using-metadata-apis-with-the-bindings]
+ - [Using metadata APIs with the bindings](https://github.com/melchor629/node-flac-bindings/wiki/using-metadata-apis-with-the-bindings)
  - [Using the StreamEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamencoder)
  - [Using the FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-fileencoder)
  - [Using the StreamDecoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamdecoder)
