@@ -11,27 +11,39 @@ See the [C <=> Javascript mapping](https://github.com/melchor629/node-flac-bindi
 
 ## Metadata functions
 
-### Object? new(Buffer metadata)
+### Object? new(Number type)
 [FLAC__metadata_new()][1]
+
+Returns an object of type `type`, or null if failed. Valid values for `type` can be found [here](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#get-number-metadatatype).
 
 ### Object? clone(Buffer metadata)
 [FLAC__metadata_clone()][2]
 
+Tryies to clone the metadata object into a new one.
+
 ### delete(Buffer metadata)
 [FLAC__metadata_delete()][3]
 
+Deletes the metadata object.
+
 ### Boolean is_equal(Buffer metadata1, Buffer metadata2)
 [FLAC__metadata_is_equal()][4]
+
+Returns true if both metadata objects are equals.
 
 ## Application metadata functions
 
 ### Boolean application_set_data(Buffer metadata, Buffer data)
 [FLAC__metadata_application_set_data()][5]
 
+Sets the data value for an application metadata object. Always makes a copy of the data.
+
 ## SeekTable metadata functions
 
 ### Boolean seektable_resize_points(Buffer metadata, Number newSize)
 [FLAC__metadata_seektable_resize_points()][6]
+
+Changes the size of the seek points to the new one.
 
 ### Boolean seektable_set_point(Buffer metadata, Number pos, Object point)
 [FLAC__metadata_seektable_set_point()][7]
@@ -52,116 +64,188 @@ The `point` object must have the structure show before.
 ### Boolean seektable_delete_point(Buffer metadata, Number pos)
 [FLAC__metadata_seektable_delete_point()][9]
 
+Deletes a point in the position `pos`.
+
 ### Boolean seektable_is_legal(Buffer metadata)
 [FLAC__metadata_seektable_is_legal()][10]
+
+Checks wether the Seek Table is valid or not.
 
 ### Boolean seektable_template_append_placeholders(Buffer metadata, Number num)
 [FLAC__metadata_seektable_template_append_placeholders()][11]
 
+Appends a number of placeholders points into the Seek Table.
+
 ### Boolean seektable_template_append_point(Buffer metadata, Number samplePoint)
 [FLAC__metadata_seektable_template_append_point()][12]
+
+Append a specific seek point to the end of the table.
 
 ### Boolean seektable_template_append_points(Buffer metadata, Array[Number] samplePoints)
 [FLAC__metadata_seektable_template_append_points()][13]
 
+Append some seek points to the end of the table.
+
 ### Boolean seektable_template_append_spaced_points(Buffer metadata, Number num, Number totalSamples)
 [FLAC__metadata_seektable_template_append_spaced_points()][14]
+
+Append a set of evenly-spaced seek point templates to the end of a seek table.
 
 ### Boolean seektable_template_append_spaced_points_by_samples(Buffer metadata, Number num, Number totalSamples)
 [FLAC__metadata_seektable_template_append_spaced_points_by_samples()][15]
 
+Append a set of evenly-spaced seek point templates to the end of a seek table.
+
 ### Boolean seektable_template_sort(Buffer metadata, Boolean compact)
 [FLAC__metadata_seektable_template_sort()][16]
 
+Sort a seek table's seek points according to the format specification, removing duplicates. After all calls of `seektable_template_*` methods, you **must** call this one to make the table valid.
+
 ## VorbisComment metadata functions
 
-### vorbiscomment_set_vendor_string(Buffer metadata)
+### Boolean vorbiscomment_set_vendor_string(Buffer metadata, String vendorString)
 [FLAC__metadata_vorbiscomment_set_vendor_string()][17]
 
-### vorbiscomment_resize_comments(Buffer metadata)
+Sets the vendor string of a VorbisComment. Always makes a copy of the string.
+
+### Boolean vorbiscomment_resize_comments(Buffer metadata, Number newSize)
 [FLAC__metadata_vorbiscomment_resize_comments()][18]
 
-### vorbiscomment_set_comment(Buffer metadata)
+Changes the size of the VorbisComment list.
+
+### Boolean vorbiscomment_set_comment(Buffer metadata, Number pos, String comment)
 [FLAC__metadata_vorbiscomment_set_comment()][19]
 
-### vorbiscomment_insert_comment(Buffer metadata)
+Overwrites an entry positioned in `pos` with `comment`. Always makes a copy of the string.
+
+### Boolean vorbiscomment_insert_comment(Buffer metadata, Number pos, String comment)
 [FLAC__metadata_vorbiscomment_insert_comment()][20]
 
-### vorbiscomment_append_comment(Buffer metadata)
+Inserts in `pos` position a new `comment`. Always makes a copy of the string.
+
+### Boolean vorbiscomment_append_comment(Buffer metadata, String comment)
 [FLAC__metadata_vorbiscomment_append_comment()][21]
 
-### vorbiscomment_replace_comment(Buffer metadata)
+Inserts at the end of the list a new `comment`. Always makes a copy of the string.
+
+### Boolean vorbiscomment_replace_comment(Buffer metadata, String comment, Boolean all)
 [FLAC__metadata_vorbiscomment_replace_comment()][22]
 
-### vorbiscomment_delete_comment(Buffer metadata)
+Replaces the first, of all if `all` is true, comment(s) that matches the field name (`NAME=Value`, only the `NAME` part will match). Always makes a copy of the string.
+
+### Boolean vorbiscomment_delete_comment(Buffer metadata, Number pos)
 [FLAC__metadata_vorbiscomment_delete_comment()][23]
 
-### vorbiscomment_find_entry_from(Buffer metadata)
+Deletes the VorbisComment entry on the position `pos`.
+
+### Number vorbiscomment_find_entry_from(Buffer metadata, Number offset, String name)
 [FLAC__metadata_vorbiscomment_find_entry_from()][24]
 
-### vorbiscomment_remove_entry_matching(Buffer metadata)
+Find the first entry starting from `offset` position and matching the field name with `name`. 
+
+### Number vorbiscomment_remove_entry_matching(Buffer metadata, String name)
 [FLAC__metadata_vorbiscomment_remove_entry_matching()][25]
 
-### vorbiscomment_remove_entries_matching(Buffer metadata)
+Removes the first entry that matches its field name with `name`.
+
+### Number vorbiscomment_remove_entries_matching(Buffer metadata, String name)
 [FLAC__metadata_vorbiscomment_remove_entries_matching()][26]
+
+Removes all entries that match their field name with `name`.
 
 ## CueSheet metadata functions
 
-### cuesheet_track_new(Buffer metadata)
+### Object? cuesheet_track_new()
 [FLAC__metadata_cuesheet_track_new()][27]
 
-### cuesheet_track_clone(Buffer metadata)
+Creates a new [CueSheet Track](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#flac__streammetadata_cuesheet_track).
+
+### Object? cuesheet_track_clone(Buffer metadata)
 [FLAC__metadata_cuesheet_track_clone()][28]
+
+Clones a CueSheet Track.
 
 ### cuesheet_track_delete(Buffer metadata)
 [FLAC__metadata_cuesheet_track_delete()][29]
 
-### cuesheet_track_resize_indices(Buffer metadata)
+Deletes a CueSheet Track
+
+### Boolean cuesheet_track_resize_indices(Buffer metadata, Number pos, Number newNum)
 [FLAC__metadata_cuesheet_track_resize_indices()][30]
 
-### cuesheet_track_insert_index(Buffer metadata)
+Resizes the indices list to `newNum` for the track number `pos`.
+
+### Boolean cuesheet_track_insert_index(Buffer metadata, Number trackPos, Number indexPos, Number offset, Number number)
 [FLAC__metadata_cuesheet_track_insert_index()][31]
 
-### cuesheet_track_insert_blank_index(Buffer metadata)
+Inserts a new index in the position `indexPos` for the track number `trackPos`. The values for the new point are `offset` and `number`. Here don't need to pass an object. Because yes...
+
+### Boolean cuesheet_track_insert_blank_index(Buffer metadata, Number trackPos, Number indexPos)
 [FLAC__metadata_cuesheet_track_insert_blank_index()][32]
 
-### cuesheet_track_delete_index(Buffer metadata)
+Inserts a new empty index in the position `indexPos` for the track number `trackPos`.
+
+### Boolean cuesheet_track_delete_index(Buffer metadata, Number trackPos, Number indexPos)
 [FLAC__metadata_cuesheet_track_delete_index()][33]
 
-### cuesheet_resize_tracks(Buffer metadata)
+Deletes an index in the position `indexPos` for the track number `trackPos`.
+
+### Boolean cuesheet_resize_tracks(Buffer metadata, Number newTrackSize)
 [FLAC__metadata_cuesheet_resize_tracks()][34]
 
-### cuesheet_set_track(Buffer metadata)
+Resize the track array.
+
+### Boolean cuesheet_set_track(Buffer metadata, Number trackPos, Object track)
 [FLAC__metadata_cuesheet_set_track()][35]
 
-### cuesheet_insert_track(Buffer metadata)
+Sets a track in a CueSheet block. The ownership of the object will be passed to the `metadata` object, so you don't need to delete the `track` object.
+
+### Boolean cuesheet_insert_track(Buffer metadata, Number trackPos, Object track)
 [FLAC__metadata_cuesheet_insert_track()][36]
 
-### cuesheet_insert_blank_track(Buffer metadata)
+Insert a track in a CueSheet block at `trackPos`.  The ownership of the object will be passed to the `metadata` object, so you don't need to delete the `track` object.
+
+### Boolean cuesheet_insert_blank_track(Buffer metadata, Number trackPos)
 [FLAC__metadata_cuesheet_insert_blank_track()][37]
 
-### cuesheet_delete_track(Buffer metadata)
+Insert a blank track in a CueSheet block at `trackPos`.
+
+### Boolean cuesheet_delete_track(Buffer metadata, Number trackPos)
 [FLAC__metadata_cuesheet_delete_track()][38]
 
-### cuesheet_is_legal(Buffer metadata)
+Deletes the track in `trackPos`.
+
+### Boolean or String cuesheet_is_legal(Buffer metadata, Number trackPos)
 [FLAC__metadata_cuesheet_is_legal()][39]
 
-### cuesheet_calculate_cddb_id(Buffer metadata)
+Checks whether the track is valid (returning `true`) or if there's an error (returning a string).
+
+### Number cuesheet_calculate_cddb_id(Buffer metadata)
 [FLAC__metadata_cuesheet_calculate_cddb_id()][40]
+
+Calculate and return the CDDB/freedb ID for a cue sheet. The function assumes the cue sheet corresponds to a CD; the result is undefined if the cuesheet's `is_cd` value is not set.
 
 ## Picture metadata functions
 
-### picture_set_mime_type(Buffer metadata)
+### Boolean picture_set_mime_type(Buffer metadata, String mimetype)
 [FLAC__metadata_picture_set_mime_type()][41]
 
-### picture_set_description(Buffer metadata)
+Sets the MIME type for the picture. Always will copy the string.
+
+### Boolean picture_set_description(Buffer metadata, String description)
 [FLAC__metadata_picture_set_description()][42]
 
-### picture_set_data(Buffer metadata)
+Sets the description of the picture. Always will copy the string.
+
+### Boolean picture_set_data(Buffer metadata, Buffer data)
 [FLAC__metadata_picture_set_data()][43]
 
-### picture_is_legal(Buffer metadata)
+Copies the data inside the buffer `data` into the picture metadata.
+
+### Boolean or String picture_is_legal(Buffer metadata)
 [FLAC__metadata_picture_is_legal()][44]
+
+Checks whether the picture metadata is valid (returning `true`) or is invalid (returning a string).
 
   [1]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga5df7bc8c72cafed1391bdc5ffc876e0f
   [2]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga29af0ecc2a015ef22289f206bc308d80
