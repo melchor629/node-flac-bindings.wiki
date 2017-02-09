@@ -11,7 +11,7 @@ Creates an instance of a _Metadata Chain_ or returns `null` if could not create 
 
 Deletes an instance of a _Metadata Chain_ created by [bindings.metadata2.chain_new()](#buffer-chain_new). Passing an invalid object could crash node or make unexpected things.
 
-### Number chain_status(Buffer)
+### Number chain_status(Buffer chain)
 [FLAC__metadata_chain_status()][3]
 
 Gets the current state of the chain. You can get a string value of it with [bindings.metadata2.ChainStatusString](#get-string-chainstatusstring).
