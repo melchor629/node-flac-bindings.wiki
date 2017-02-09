@@ -14,7 +14,13 @@ And then, common to all, the [metadata](#metadata) API that manipulates the obje
 
 **What offers the metadata2 API?** A complete way to read and write all metadata blocks from a file using an Iterator. Reads all blocks into memory and operates in memory until save. Is faster than level 1 doing operations.
 
-[See this link for a more precise information about the three APIs][1]
+[See this link for a more precise information about the three APIs][1].
+
+ > **Note** The bindings tries to bind everything, but there are some functions that cannot be bound because of the arguments they need (are difficult to implement or impossible). Pay attention to the documentation of the bindings (available on this Wiki).
+
+ > **Note 2** The documentation is not really a fully documentation, only tries to show what is bound and the differences between the C API and the node bindings. You will always find links to the original C API documentation that will explain better than me how the API works.
+
+ > **Note 3** [See how the C structs and the Javascript objects are mapped][7], keep it in a separate page to see it while you read this guide.
 
 ## Metadata0
 
@@ -192,8 +198,112 @@ chain = null;
 
 ## Metadata
 
-In process...
+In general, most of the attributes of the C structs can be modified directly without the need of any function. But there's some others that they need to be modified using a function (a C setter). The [mapping between C and Javascript][7] tries to limitate the modification of these attributes when is told to not modify directly (_I recommend you to see how the objects are mapped_).
 
+First, the objects must be created using the API, you cannot simply create a JS Object and pass it to the API, it won't let you go. When creating the object, you must tell the kind of it ([see the possible types][8])
+
+```javascript
+let block = flac.bindings.metadata.new(flac.bindings.format.MetadataType.VORBISCOMMENT); //Creates a new metadata block of type VorbisComment
+```
+
+The objects can be cloned:
+
+```javascript
+let clonedBlock = flac.bindings.metadata.clone(block);
+```
+
+The objects must be deleted when not needed (except when using with the [metadata2](#metadata2) API, _remember why?_):
+
+```javascript
+flac.bindings.metadata.delete(clonedBlock);
+clonedBlock = null;
+```
+
+### Application metadata objects
+
+According to the API, you cannot modify the `data` attribute directly, you must use the function:
+
+```javascript
+flac.bindings.metadata.application_set_data(applicationBlock, data); //data must be a buffer
+```
+
+### SeekTable metadata objects
+
+To add, delete or modify points in the seek table, you must use the following functions:
+
+  - [`flac.bindings.metadata.seektable_resize_points`][9]
+  - [`flac.bindings.metadata.seektable_set_point`][10]
+  - [`flac.bindings.metadata.seektable_insert_point`][11]
+  - [`flac.bindings.metadata.seektable_delete_point`][12]
+  - [`flac.bindings.metadata.seektable_is_legal`][13]
+  - [`flac.bindings.metadata.seektable_template_append_placeholders`][14]
+  - [`flac.bindings.metadata.seektable_template_append_point`][15]
+  - [`flac.bindings.metadata.seektable_template_append_points`][16]
+  - [`flac.bindings.metadata.seektable_template_append_spaced_points`][17]
+  - [`flac.bindings.metadata.seektable_template_append_spaced_points_by_samples`][18]
+  - [`flac.bindings.metadata.seektable_template_sort`][19]
+
+Read carefully how they work (on the C documentation) and how to use it (on the Wiki documentation).
+
+### VorbisComment metadata objects
+
+A VorbisComment is a list of entries and a vendor entry. You cannot modify any of these attributes directly, but the API provides functions to alter them.
+
+To modify the vendor entry, you must use:
+
+  - [`flac.bindings.metadata.vorbiscomment_set_vendor_string`][20]
+
+To insert, delete, resize, replace the entries list, here is a list of functions available:
+
+  - [`flac.bindings.metadata.vorbiscomment_resize_comments`][21]
+  - [`flac.bindings.metadata.vorbiscomment_set_comment`][22]
+  - [`flac.bindings.metadata.vorbiscomment_insert_comment`][23]
+  - [`flac.bindings.metadata.vorbiscomment_append_comment`][24]
+  - [`flac.bindings.metadata.vorbiscomment_replace_comment`][25]
+  - [`flac.bindings.metadata.vorbiscomment_delete_comment`][26]
+  - [`flac.bindings.metadata.vorbiscomment_find_entry_from`][27]
+  - [`flac.bindings.metadata.vorbiscomment_remove_entry_matching`][28]
+  - [`flac.bindings.metadata.vorbiscomment_remove_entries_matching`][29]
+
+### CueSheet metadata objects
+
+In a CueSheet object, you can modify everything except the list of CueSheet tracks. In a CueSheet track, you can modify everything except the indices list.
+
+To add, replace and delete tracks to the list you can use:
+
+  - [`flac.bindings.metadata.cuesheet_resize_tracks`][30]
+  - [`flac.bindings.metadata.cuesheet_set_track`][31]
+  - [`flac.bindings.metadata.cuesheet_insert_track`][32]
+  - [`flac.bindings.metadata.cuesheet_insert_blank_track`][33]
+  - [`flac.bindings.metadata.cuesheet_delete_track`][34]
+
+To add, replace and delete indices in the indices list of a track, first you must create a CueSheet track, modify what you want (and can) and then store the track in the CueSheet object, and then use:
+
+  - [`flac.bindings.metadata.cuesheet_track_resize_indices`][35]
+  - [`flac.bindings.metadata.cuesheet_track_insert_index`][36]
+  - [`flac.bindings.metadata.cuesheet_track_insert_blank_index`][37]
+  - [`flac.bindings.metadata.cuesheet_track_delete_index`][38]
+
+I didn't mention how to create a CueSheet track to modify it and then adding it to the CueSheet metadata object. Here is how:
+
+  - [`flac.bindings.metadata.cuesheet_track_new`][39]
+  - [`flac.bindings.metadata.cuesheet_track_clone`][40]
+
+At last, you can check if the CueSheet metadata object is valid with:
+
+  - [`flac.bindings.metadata.cuesheet_is_legal`][41]
+
+### Picture metadata objects
+
+The picture metadata objects can modify the size, the depth and colors (o _colours_) attributes directly, but the MIME type, the description and the image data don't. To modify them, you can use:
+
+  - [`flac.bindings.metadata.picture_set_mime_type`][42]
+  - [`flac.bindings.metadata.picture_set_description`][43]
+  - [`flac.bindings.metadata.picture_set_data`][44]
+
+You can check if the picture object is valid or not with:
+
+  - [`flac.bindings.metadata.picture_is_legal`][45]
 
   [1]: https://xiph.org/flac/api/group__flac__metadata.html
   [2]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata1#number-statusbuffer-iterator
@@ -201,3 +311,42 @@ In process...
   [4]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#get-string-metadatatypestring
   [5]: https://xiph.org/flac/api/group__flac__metadata__level2.html#ga46bf9cf7d426078101b9297ba80bb835
   [6]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata2#number-chain_statusbuffer-chain
+  [7]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#mappings-c--javascript
+  [8]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#get-number-metadatatype
+  [9]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_resize_pointsbuffer-metadata-number-newsize
+  [10]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_set_pointbuffer-metadata-number-pos-object-point
+  [11]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_insert_pointbuffer-metadata-number-pos-object-point
+  [12]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_delete_pointbuffer-metadata-number-pos
+  [13]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_is_legalbuffer-metadata
+  [14]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_append_placeholdersbuffer-metadata-number-num
+  [15]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_append_pointbuffer-metadata-number-samplepoint
+  [16]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_append_pointsbuffer-metadata-arraynumber-samplepoints
+  [17]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_append_spaced_pointsbuffer-metadata-number-num-number-totalsamples
+  [18]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_append_spaced_points_by_samplesbuffer-metadata-number-num-number-totalsamples
+  [19]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-seektable_template_sortbuffer-metadata-boolean-compact
+  [20]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_set_vendor_stringbuffer-metadata-string-vendorstring
+  [21]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_resize_commentsbuffer-metadata-number-newsize
+  [22]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_set_commentbuffer-metadata-number-pos-string-comment
+  [23]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_insert_commentbuffer-metadata-number-pos-string-comment
+  [24]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_append_commentbuffer-metadata-string-comment
+  [25]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_replace_commentbuffer-metadata-string-comment-boolean-all
+  [26]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-vorbiscomment_delete_commentbuffer-metadata-number-pos
+  [27]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#number-vorbiscomment_find_entry_frombuffer-metadata-number-offset-string-name
+  [28]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#number-vorbiscomment_remove_entry_matchingbuffer-metadata-string-name
+  [29]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#number-vorbiscomment_remove_entries_matchingbuffer-metadata-string-name
+  [30]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_resize_tracksbuffer-metadata-number-newtracksize
+  [31]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_set_trackbuffer-metadata-number-trackpos-object-track
+  [32]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_insert_trackbuffer-metadata-number-trackpos-object-track
+  [33]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_insert_blank_trackbuffer-metadata-number-trackpos
+  [34]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_delete_trackbuffer-metadata-number-trackpos
+  [35]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_track_resize_indicesbuffer-metadata-number-pos-number-newnum
+  [36]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_track_insert_indexbuffer-metadata-number-trackpos-number-indexpos-number-offset-number-number
+  [37]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_track_insert_blank_indexbuffer-metadata-number-trackpos-number-indexpos
+  [38]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-cuesheet_track_delete_indexbuffer-metadata-number-trackpos-number-indexpos
+  [39]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#object-cuesheet_track_new
+  [40]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#object-cuesheet_track_clonebuffer-cuesheettrack
+  [41]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-or-string-cuesheet_is_legalbuffer-metadata-number-trackpos
+  [42]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picture_set_mime_typebuffer-metadata-string-mimetype
+  [43]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picture_set_descriptionbuffer-metadata-string-description
+  [44]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picture_set_databuffer-metadata-buffer-data
+  [45]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-or-string-picture_is_legalbuffer-metadata
