@@ -15,6 +15,7 @@ Sections
 
 Guides
 ===
+ - [Mapping C <=> JS](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#mappings-c--javascript)
  - [Using metadata APIs with the bindings](https://github.com/melchor629/node-flac-bindings/wiki/using-metadata-apis-with-the-bindings)
  - [Using the StreamEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamencoder)
  - [Using the FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-fileencoder)
