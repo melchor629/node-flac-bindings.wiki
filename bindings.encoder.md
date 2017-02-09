@@ -135,14 +135,14 @@ You can get a string representation of that using [flac.bindings.decoder.StateSt
 
 Returns an object with this structure:
 
-```json
+```javascript
 {
-  "absoluteSample": ..., //could be truncated due to V8 Number precision
-  "frameNumber": ...,
-  "channel": ...,
-  "sample": ...,
-  "expected": ...,
-  "got": ...
+  absoluteSample: ..., //could be truncated due to V8 Number precision
+  frameNumber: ...,
+  channel: ...,
+  sample: ...,
+  expected: ...,
+  got": ...
 }
 ```
 
