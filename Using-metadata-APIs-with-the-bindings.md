@@ -87,6 +87,8 @@ flac.bindings.metadata1.set_block(it, block, true);
 You can insert blocks created using the [metadata](#metadata) API (_click the link after read this section, if you want_) in two ways:
 
 ```javascript
+let newBlock = flac.bindings.metadata.new(flac.bindings.metadata.MetadataType.VORBISCOMMENT);
+ ... //Make some stuff using the metadata API and/or directly to the newBlock object
 flac.bindings.metadata1.set_block(it, newBlock, true); //Replaces the current block (at which the iterator points)
 flac.bindings.metadata1.insert_block_after(it, newBlock, true); //Inserts the now block after the current one, then the iterator will point to the inserted block
 ```
@@ -220,6 +222,22 @@ The objects must be deleted when not needed (except when using with the [metadat
 flac.bindings.metadata.delete(clonedBlock);
 clonedBlock = null;
 ```
+
+To get things clear, when you read _modify the object directly_, it means:
+
+```javascript
+let block = flac.bindings.metadata.new(flac.bindings.format.MetadataType.CUESHEET);
+block.media_catalog_number = "ANUMBERFORTHECATALOG123";
+block.lead_in = 120;
+block.is_cd = true;
+  ...
+```
+
+It means access to the object directly and modify the attributes directly, because it is possible in some attributes. Remember, all changes done here will be changed in the associated C struct, so you (nor the bindings internally) don't need to call any special methods to make effective this changes.
+
+For this reason and optimisation and etc., all the metadata objects needed in the whole bindings must be created using the method showed before. And also is why you **never, never, never** can modify the `_ptr` attribute of the objects, otherwise you will loose the reference of the C struct and bad things could happen.
+
+The below sections is to get clear with the functions of the metadata API, to know what you can do to modify the attributes that cannot be modified directly.
 
 ### Application metadata objects
 
