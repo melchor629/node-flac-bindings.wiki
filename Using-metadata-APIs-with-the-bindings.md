@@ -16,6 +16,8 @@ And then, common to all, the [metadata](#metadata) API that manipulates the obje
 
 [See this link for a more precise information about the three APIs][1].
 
+[There is an example](#an-example) at the end of this guide. I recommend you first to read the guide and then see the example.
+
  > **Note** The bindings tries to bind everything, but there are some functions that cannot be bound because of the arguments they need (are difficult to implement or impossible). Pay attention to the documentation of the bindings (available on this Wiki).
 
  > **Note 2** The documentation is not really a fully documentation, only tries to show what is bound and the differences between the C API and the node bindings. You will always find links to the original C API documentation that will explain better than me how the API works.
@@ -304,6 +306,52 @@ The picture metadata objects can modify the size, the depth and colors (o _colou
 You can check if the picture object is valid or not with:
 
   - [`flac.bindings.metadata.picture_is_legal`][45]
+
+## An example
+
+This is an example of how to use (a bit) the [metadata1](#metadata1) API with the [metadata](#metadata) API to iterate over the blocks of a FLAC file, append an Application block and modify the VorbisComment block. Is not a very complete example, but maybe it helps you a bit:
+
+```javascript
+const flapa = require('./index'); //You must use here require('flac-bindings'); This file is a test of mine
+const fs = require('fs');
+const Buffer = require('buffer').Buffer;
+
+(cbk => {
+    //Copy the original, only because this is a test, I don't really want to modify the file
+    let rs = fs.createReadStream('original-file.flac');
+    rs.pipe(fs.createWriteStream('test.flac'));
+    rs.on('end', cbk);
+})(() => {
+    //When it is done copying, it will call this block of code
+    let it = flapa.bindings.metadata1.new();
+    flapa.bindings.metadata1.init(it, "test.flac", false, false);
+    console.log(flapa.bindings.metadata1.SimpleIteratorStatusString[flapa.bindings.metadata1.status(it)]);
+
+    do {
+        console.log(flapa.bindings.format.MetadataTypeString[flapa.bindings.metadata1.get_block_type(it)]);
+        console.log(require('util').inspect(flapa.bindings.metadata1.get_block(it)));
+        console.log("");
+    } while(flapa.bindings.metadata1.next(it));
+
+    flapa.bindings.metadata1.prev(it);
+    let obj = flapa.bindings.metadata.new(flapa.bindings.format.MetadataType.APPLICATION);
+    console.log(obj);
+    flapa.bindings.metadata.application_set_data(obj, Buffer.alloc(16, 0xAF));
+    flapa.bindings.metadata1.insert_block_after(it, obj, true);
+    flapa.bindings.metadata.delete(obj);
+
+    flapa.bindings.metadata1.prev(it);
+    flapa.bindings.metadata1.prev(it);
+
+    obj = flapa.bindings.metadata1.get_block(it);
+    console.log(flapa.bindings.metadata.vorbiscomment_insert_comment(obj, obj.comments.length - 1, "DESCRIPTION=Maqui note"));
+    console.log(flapa.bindings.metadata1.set_block(it, obj, true));
+    console.log(obj); //You will notice here that the modifications to the block are visible in the console.log :)
+    flapa.bindings.metadata.delete(obj);
+
+    flapa.bindings.metadata1.delete(it);
+});
+```
 
   [1]: https://xiph.org/flac/api/group__flac__metadata.html
   [2]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata1#number-statusbuffer-iterator
