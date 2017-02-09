@@ -160,12 +160,12 @@ Removes all entries that match their field name with `name`.
 
 Creates a new [CueSheet Track](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#flac__streammetadata_cuesheet_track).
 
-### Object? cuesheet_track_clone(Buffer metadata)
+### Object? cuesheet_track_clone(Buffer cuesheettrack)
 [FLAC__metadata_cuesheet_track_clone()][28]
 
 Clones a CueSheet Track.
 
-### cuesheet_track_delete(Buffer metadata)
+### cuesheet_track_delete(Buffer cuesheettrack)
 [FLAC__metadata_cuesheet_track_delete()][29]
 
 Deletes a CueSheet Track
