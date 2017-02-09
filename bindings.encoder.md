@@ -142,7 +142,7 @@ Returns an object with this structure:
   channel: ...,
   sample: ...,
   expected: ...,
-  got": ...
+  got: ...
 }
 ```
 
