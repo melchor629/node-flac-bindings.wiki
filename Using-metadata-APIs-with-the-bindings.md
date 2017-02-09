@@ -51,7 +51,7 @@ You should check if `it` is a valid object (aka: not a `null` object). After tha
 flac.bindings.metadata1.init(it, 'a file.flac', isReadOnly, shouldPreserveStats)
 ```
 
- > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [flac.bindings.metadata1.status()][2] to know what happend.
+ > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [flac.bindings.metadata1.status()][2] to know what happen.
 
 To see how it works the last two parameters, you shold see [the flac documentation][3].
 
@@ -92,6 +92,8 @@ Last thing is how to delete a block:
 flac.bindings.metadata1.delete_block(it, true); //Deletes the current block (at which the iterator points). You cannot delete STREAMINFO blocks.
 ```
 
+ > **Note** You cannot delete the STREAMINFO block.
+
 This replaces the current block into a PADDING block (because of that `true` at the end). If you pass a `false`, the block will be deleted and will rewrite all the flac file.
 
 Oh, I nearly forget that, you **must** delete the iterator too, when you don't need it anymore:
@@ -105,14 +107,97 @@ And thats all for the Metadata1 API.
 
 ## Metadata2
 
-In process...
+Let's get done with metadata2. Before start coding, you must understand that in this _level_ there are two objects to play with: the _chain_ and the _iterator_. The _chain_ is where you open the file and you write to the file, and also you can consolidate the padding blocks. The iterator is like the _level 1_ ([metadata1](#metadata1)) and you already know how to use it. In this API, everything you do is not saved directly to the file, is all in memory, so you must **ensure to save** the changes and **to not modify** the flac file by other ways while using this API.
+
+Well, let's start creating the chain and initializing it with a file:
+
+```javascript
+let chain = flac.bindings.metadata2.chain_new();
+flac.bindings.metadata2.chain_read(chain, 'a file.flac'); //Opens the file, reads all blocks into the memory and closes the file
+```
+
+ > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [flac.bindings.metadata2.chain_status()][6] to know what happen.
+
+If everything goes ok, you can now create the iterator. But optionally you can reorder and merge the padding blocks to optimize them (`flac.bindings.metadata2.chain_sort_padding(chain)` and `flac.bindings.metadata2.chain_merge_padding(chain)`). Let's see how to create and initialize the iterator:
+
+```javascript
+let it = flac.bindings.metadata2.iterator_new(); //Creates a new level2 iterator
+flac.bindings.metadata2.iterator_init(it, chain); //Initializes it with the chain
+```
+
+To move the iterator fowards and backwards:
+
+```javascript
+flac.bindings.metadata2.iterator_next(it); //Moves the pointer to the next block
+flac.bindings.metadata2.iterator_prev(it); //Moves the pointer to the previous block
+let blockType = flac.bindings.metadata2.iterator_get_block_type(it); //Gets the block type of the current block
+let block = flac.bindings.metadata2.iterator_get_block(it); //Gets the current block
+```
+
+ > **Note** In this metadata API the blocks you get are owned by the chain, that means that if you modify them, the changes will be reflected directly to the chain and you don't need to save it back into the iterator, as in [metadata1](#metadata1) does. Also, you cannot **delete** the object using the [metadata](#metadata) API. If you do, you can cause some serious problems, leading to a crash.
+
+If you want to add or replace a block, first you must create and modify it with the [metadata](#metadata) API or directly modifying the attributes, and then you can use this three methods:
+
+```javascript
+flac.bindings.metadata2.iterator_insert_after(it, block); //Inserts after the current block, the iterator will point into this new block
+flac.bindings.metadata2.iterator_insert_before(it, block); //Inserts before the current block, the iterator will point into this new block
+flac.bindings.metadata2.iterator_set_block(it, block); //Replaces the current block with a new one
+```
+
+ > **Note** The blocks, once added/replaced into the iterator, will be propiety of the chain. That means that you don't need to delete them, and any changes you do on them will be reflected directly in the chain.
+ > **Note 2** You cannot insert STREAMINFO blocks. You cannot insert before the STREAMINFO block, this one will always be the first. You can only replace a STREAMINFO block with another STREAMINFO block. You cannot delete the STREAMINFO block.
+
+To delete a block:
+
+```javascript
+flac.bindings.metadata2.iterator_delete_block(it, true); //Deletes the block that the iterator points at. The iterator points to the padding block created, or just the previous one
+```
+
+ > The `true` value is to indicate the flac API to replace with a padding block. If `false` is provided, then it will be deleted and the iterator will point to the previous block.
+ > **Note** Any references to the block deleted will be invalid, so make sure that you don't use them anymore, otherwise node could crash or do wierd things.
+
+When you are done with the iterator, you must delete it:
+
+```javascript
+flac.bindings.metadata2.iterator_delete(it); //Deletes the iterator, but not the chain
+it = null;
+```
+
+Once done that, you can always reorder and/or merge padding blocks again:
+
+```javascript
+flac.bindings.metadata2.chain_sort_padding(chain);
+flac.bindings.metadata2.chain_merge_padding(chain);
+```
+
+ > **Note** Calling one or both methods will invalidate any iterator. Ensure that you don't have any iterator created before calling any of these methods.
+
+And finally you can save all changes:
+
+```javascript
+flac.bindings.metadata2.chain_write(chain, usePadding, shouldPreserveStats);
+```
+
+To see how it works the last two parameters, you shold see [the flac documentation][5].
+
+And don't forget to delete the chain when you are done:
+
+```javascript
+flac.bindings.metadata2.chain_delete(chain);
+chain = null;
+```
+
+ > **Note** All references to blocks that were owned by the chain will become invalid. Ensure to not use them anymore or node could crash.
+
 
 ## Metadata
 
-Also in proces...
+In process...
 
 
   [1]: https://xiph.org/flac/api/group__flac__metadata.html
   [2]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata1#number-statusbuffer-iterator
   [3]: https://xiph.org/flac/api/group__flac__metadata__level1.html#gaba8daf276fd7da863a2522ac050125fd
   [4]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.format#get-string-metadatatypestring
+  [5]: https://xiph.org/flac/api/group__flac__metadata__level2.html#ga46bf9cf7d426078101b9297ba80bb835
+  [6]: https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata2#number-chain_statusbuffer-chain
