@@ -1,6 +1,6 @@
 Sections
 ===
- - [bindings.load](https://github.com/melchor629/node-flac-bindings/wiki/bindings.load)
+ - [load](https://github.com/melchor629/node-flac-bindings/wiki/load)
  - [bindings.encoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.encoder)
  - [bindings.decoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.decoder)
  - [bindings.format](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format)
