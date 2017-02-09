@@ -59,7 +59,7 @@ You can pass all the options that can expect the [Writable][1] object, but also 
     - [See  this link](https://xiph.org/flac/api/group__flac__stream__encoder.html#ga11f0c589113b17507c0a620b7872036c)
     - Optional
 
-### StreamEncoder.write(Buffer chunk, Callback? callback)
+### FileEncoder.write(Buffer chunk, Callback? callback)
 Writes some PCM data to be encoded. The buffer must contain PCM with the bps passed in the constructor, that is, if you want a 16 bps, the buffer must contain 16bps PCM. It will transform for you to 32bit buffer, that is the kind of data accepted by FLAC library.
 
   [1]: https://nodejs.org/api/stream.html#stream_writable_streams
