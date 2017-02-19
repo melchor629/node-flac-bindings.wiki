@@ -21,3 +21,4 @@ Guides
  - [Using the FileEncoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-fileencoder)
  - [Using the StreamDecoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-streamdecoder)
  - [Using the FileDecoder](https://github.com/melchor629/node-flac-bindings/wiki/using-the-filedecoder)
+ - [Interleaved PCM Audio](https://github.com/melchor629/node-flac-bindings/wiki/interleaved-pcm-audio)
