@@ -22,7 +22,7 @@ You can pass all the options that can expect the [Transform][1] object, but also
 	 - An estimation of the total samples of the PCM stream
 	 - Optional
  - **inputAs32**: Boolean
-         - Tells the encoder that the input is in `bitsPerSamples` but stored in 32 bit integer, common in 24 bit audio input. Default value is `false`.
+         - Tells the encoder that the input is in `bitsPerSamples` but stored in 32 bit integer, common in 24 bit audio input. Default value is `false` except if the `bitsPerSamples` is 24.
          - Optional
  - **compressionLevel**: Number
     - Sets the compression level for the decoder, changing the parameters below this one for you
