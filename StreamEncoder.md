@@ -21,6 +21,9 @@ You can pass all the options that can expect the [Transform][1] object, but also
  - **totalSamplesEstimate**: Number
 	 - An estimation of the total samples of the PCM stream
 	 - Optional
+ - **inputAs32**: Boolean
+         - Tells the encoder that the input is in `bitsPerSamples` but stored in 32 bit integer, common in 24 bit audio input. Default value is `false`.
+         - Optional
  - **compressionLevel**: Number
     - Sets the compression level for the decoder, changing the parameters below this one for you
     - [See what are the parameters changed](https://xiph.org/flac/api/group__flac__stream__encoder.html#gae49cf32f5256cb47eecd33779493ac85)
@@ -57,7 +60,7 @@ You can pass all the options that can expect the [Transform][1] object, but also
     - Optional
 
 ### StreamEncoder.write(Buffer chunk, Callback? callback)
-Writes some PCM data to be encoded. The buffer must contain PCM with the bps passed in the constructor, that is, if you want a 16 bps, the buffer must contain 16bps PCM. It will transform for you to 32bit buffer, that is the kind of data accepted by FLAC library.
+Writes some PCM data to be encoded. The buffer must contain PCM with the bps passed in the constructor, that is, if you want a 16 bps, the buffer must contain 16bps PCM. It will transform for you to 32bit buffer, that is the kind of data accepted by FLAC library, except you set to true the option `inputAs32`.
 
 ### Buffer StreamEncoder.read()
 Reads all encoded audio stored in the buffer. It is not recommended to pass the size parameter, available in the implementation of [Transform][1] stream.
