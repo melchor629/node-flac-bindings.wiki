@@ -13,6 +13,9 @@ You can pass all the options that can expect the [Readable][1] object, but also 
     - If is an array, tells the decoder to emit `metadata` when metadata blocks of the types passed are found
     - If is `true`, tells the decoder to emit `metadata` on all metadata blocks found
     - Defaults to `STREAMINFO` only
+ - **outputAs32**: Boolean
+     - Tells the decoder that the output is in `bitsPerSamples` but must store it in 32 bit integer. Default value is `false`.
+     - Optional
 
 ## Buffer? FileDecoder.read()
 Reads a chunk of decoded audio, in interleaved PCM format, on which every sample has the bit depth from [`FileDecoder.getBitsPerSample()`](#number-filedecodergetbitspersample). As example, a 16bit stream with 2 channels will produce the following structure in the buffer:
