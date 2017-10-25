@@ -14,7 +14,7 @@ You can pass all the options that can expect the [Readable][1] object, but also 
     - If is `true`, tells the decoder to emit `metadata` on all metadata blocks found
     - Defaults to `STREAMINFO` only
  - **outputAs32**: Boolean
-     - Tells the decoder that the output is in `bitsPerSamples` but must store it in 32 bit integer. Default value is `false`.
+     - Tells the decoder that the output is in `bitsPerSamples` but must store it in 32 bit integer. Default value is `false` except if the `bitsPerSamples` is 24.
      - Optional
 
 ## Buffer? FileDecoder.read()
