@@ -5,7 +5,7 @@ Read carefully this Wiki page because contains all the mappings between the C st
 ## Mappings C <=> Javascript
 ### [FLAC__StreamMetadata][1]
 
-This structs has different forms depending on its type. Will contain the same attributes for its type:
+This structs has different forms depending on its type. Each type will be mapped to a JS class, whose base is always `Metadata`. Will contain the same attributes for its type:
 
  - [FLAC__StreamMetadata_StreamInfo](#flac__streammetadata_streaminfo)
  - [FLAC__StreamMetadata_Padding](#flac__streammetadata_padding)
@@ -20,30 +20,39 @@ This structs has different forms depending on its type. Will contain the same at
  - [FLAC__StreamMetadata_Picture](#flac__streammetadata_picture)
  - [FLAC__StreamMetadata_Unknown](#flac__streammetadata_unknown)
 
-Also will contain four extra attributes:
+They will contain these three attributes:
 
   - Number `type`: Indicates the type as a `Number`
   - Boolean `isLast`: Indicates if this block is the last
   - Number `length`: Indicates the length in bytes of the data block
-  - Buffer `_ptr`: A `Buffer` that represents the raw data of the C struct (aka internal data). **Never modify** this pointer, the bindings needs it to manage all changes and reflect them into the FLAC API.
 
-> Metadata objects (and some C structs) have associated always a `_ptr` field, it is a pointer to that struct. The attributes of these objects in fact are getters and setters that access to the internal data directly and modify them (if is possible). That's why the `_ptr` is so important, and that's how changes done in the js object are reflected in the internal data directly.
+And this methods:
 
-> **NOTE**: Any operation of add or delete an item to all attributes that returns an `Array` *won't affect* the internal data. You must call their special functions for alter them, in the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata). After calling these functions, the object will reflect the changes.
+### clone(): Metadata
+[FLAC__metadata_clone()][37]
 
-See [metadata functions](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#metadata-functions).
+Tryies to clone the metadata object into a new one.
+
+### isEqual(other: Metadata): boolean
+[FLAC__metadata_is_equal()][38]
+
+Returns true if both metadata objects are equals.
+
+> Metadata objects have associated the C counterpart inside the `this` object (V8 thing). You cannot access to the raw pointer directly, but rather you have access to each field which will then access (or modify) the C struct directly. The object will always be updated.
+
+> **NOTE**: Any operation of add or delete an item to all attributes that returns an `Array` *won't affect* the internal data. You must call their special methods for alter them.
 
 ### [FLAC__StreamMatadata_StreamInfo][2]
 
- - Number `min_blocksize`
- - Number `max_blocksize`
- - Number `min_framesize`
- - Number `max_framesize`
+ - Number `minBlocksize`
+ - Number `maxBlocksize`
+ - Number `minFramesize`
+ - Number `maxFramesize`
  - Number `channels`
- - Number `bits_per_sample`
- - Number `sample_rate`
- - Number `total_samples`
- - Array `md5sum` _an array of 16 Numbers. Can be modified. Altering the items of the array won't affect the internal array, only when setting a new array._
+ - Number `bitsPerSample`
+ - Number `sampleRate`
+ - Number `totalSamples`
+ - Array `md5sum` _buffer of 16 bytes, modify the buffer, modifies the underlying struct_
 
 ### [FLAC__StreamMetadata_Padding][3]
 
@@ -52,21 +61,69 @@ Has nothing inside it. It's only a padding block :)
 ### [FLAC__StreamMetadata_Application][4]
 
  - Buffer `id` _contains the 4 byte in the buffer. Any modifications on this will affect the real one. If you change the buffer, you will lost the access to the array._
- - Buffer `data` _contains the data, its length is determined by the length attribute in the StreamMetadata object. To modify the reference of the data, you must use [bindings.metadata.application_set_data](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-application_set_dataobject-metadata-buffer-data). You can alter the data inside it, and any changes will be reflected._
-
-See [Application functions](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#application-metadata-functions).
+ - Buffer `data` _contains the data, its length is determined by the length attribute in the StreamMetadata object. You can also change the buffer, in this case the `...set_data` function will be called for you_
 
 ### [FLAC__StreamMetadata_SeekPoint][5]
 
- - Number `sample_number`
- - Number `stream_offset`
- - Number `frame_samples`
+ - Number | BigInt `sampleNumber`
+ - Number | BigInt `streamOffset`
+ - Number `frameSamples`
 
 ### [FLAC__StreamMetadata_SeekTable][6]
 
  - Array `points` *an array of FLAC__StreamMetadata_SeekPoints. Adding or deleting elements on this array __won't affect the C struct__, but modifying the items inside will affect the internal data. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in the elements inside will, instead, modify the C struct.*
 
-See [SeekTable functions](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#seektable-metadata-functions).
+#### resizePoints(newSize: number): boolean
+[FLAC__metadata_seektable_resize_points()][39]
+
+Changes the size of the seek points to the new one.
+
+#### setPoint(pos: number, point: SeekTablePoint): boolean
+[FLAC__metadata_seektable_set_point()][40]
+
+#### insertPoint(pos: number, point: SeekTablePoint): boolean
+[FLAC__metadata_seektable_insert_point()][41]
+
+#### deletePoint(pos: number): boolean
+[FLAC__metadata_seektable_delete_point()][42]
+
+Deletes a point in the position `pos`.
+
+#### isLegal(): boolean
+[FLAC__metadata_seektable_is_legal()][43]
+
+Checks wether the Seek Table is valid or not.
+
+#### templateAppendPlaceholders(num: number): boolean
+[FLAC__metadata_seektable_template_append_placeholders()][44]
+
+Appends a number of placeholders points into the Seek Table.
+
+#### templateAppendPoint(samplePoint: number | bigint): boolean
+[FLAC__metadata_seektable_template_append_point()][45]
+
+Append a specific seek point to the end of the table.
+
+#### templateAppendPoints(samplePoints: Array<number | bigint>): boolean
+[FLAC__metadata_seektable_template_append_points()][46]
+
+Append some seek points to the end of the table.
+
+#### templateAppendSpacedPoints(num: number, totalSamples: number | bigint): boolean
+[FLAC__metadata_seektable_template_append_spaced_points()][47]
+
+Append a set of evenly-spaced seek point templates to the end of a seek table.
+
+#### templateAppendSpacedPointsBySamples(num: number, totalSamples: number | bigint): boolean
+[FLAC__metadata_seektable_template_append_spaced_points_by_samples()][48]
+
+Append a set of evenly-spaced seek point templates to the end of a seek table.
+
+#### templateSort(compact?: boolean)
+[FLAC__metadata_seektable_template_sort()][49]
+
+Sort a seek table's seek points according to the format specification, removing duplicates. After all calls of `seektable_template_*` methods, you **must** call this one to make the table valid.
+-
 
 ### [FLAC__StreamMetadata_VorbisComment_Entry][7]
 
@@ -74,22 +131,22 @@ This is really a String. But is special. Has a format that follows [this specifi
 
 ### [FLAC__StreamMetadata_VorbisComment][9]
 
- - String `vendor_string` *this is really a VorbisComment_Entry*
+ - String `vendorString` *this really is a VorbisComment_Entry?*
  - Array `comments` *an array of VorbisComment_Entry, so an array of Strings. All changes to the items or the array must be done using the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/). Changes to the array or its items will not affect the internal data.*
 
 See [VorbisComment functions](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#vorbiscomment-metadata-functions).
 
 ### [FLAC__StreamMetadata_CueSheet_Index][10]
 
- - Number `offset` _there's a limitation: only signed 48 bit can be stored and retrieve from it (V8 limitation)_
+ - Number `offset` _if the node version has no support for `bigint`, then values will be truncated to 48 bit_
  - Number `number` _only can store values from 0 to 255_
 
 ### [FLAC__StreamMetadata_CueSheet_Track][11]
 
- - Number `offset` _there's a limitation: only signed 48 bit can be stored and retrieve from it (V8 limitation)_
+ - Number `offset` _if the node version has no support for `bigint`, then values will be truncated to 48 bit_
  - Number `number` _only can store values from 0 to 255_
  - Number `type` _only can store 0 or 1_
- - Number `pre_emphasis` _only can store 0 or 1_
+ - Number `preEmphasis` _only can store 0 or 1_
  - String `isrc` _always 12 alpha-numeric characters_
  - Array `indices` *an array of FLAC__StreamMetadata_CueSheet_Index. Adding or deleting elements on this array __won't affect the internal data__. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in inside items will, instead, modify the internal data.*
 
@@ -97,8 +154,8 @@ See [CueSheet functions](https://github.com/melchor629/node-flac-bindings/wiki/b
 
 ### [FLAC__StreamMetadata_CueSheet][12]
 
- - String `media_catalog_number` _a string from 0 to 128 bytes (not chars)_
- - Number `lead_in` _there's a limitation: only signed 48 bit can be stored and retrieve from it (V8 limitation)_
+ - String `mediaCatalogNumber` _a string from 0 to 128 bytes (not chars)_
+ - Number `leadIn` _if the node version has no support for `bigint`, then values will be truncated to 48 bit_
  - Boolean `is_cd`
  - Array `tracks` *an array of FLAC__StreamMetadata_CueSheet_Track. Adding or deleting elements on this array __won't affect the internal data__, but will modify the elements inside if are modified. Use the [bindings.metadata](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata/) functions to modify them. Modifications in inside items will, instead, modify the internal data.*
 
@@ -106,14 +163,14 @@ See [CueSheet functions](https://github.com/melchor629/node-flac-bindings/wiki/b
 
 ### [FLAC__StreamMetadata_Picture][13]
 
- - Number `type` TODO
+ - Number `pictureType` TODO
  - String `mime_type` _you must use [bindings.metadata.picture_set_mime_type](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picutre_set_mime_typeobject-metadata-string-mimeType) to modify this field._
  - String `description` _you must use [bindings.metadata.picture_set_description](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picutre_set_descriptionobject-metadata-string-mimeType) to modify this field._
  - Number `width`
  - Number `height`
  - Number `depth`
  - Number `colors`
- - Buffer `data` _you must use [bindings.metadata.picture_set_data](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#boolean-picutre_set_databject-metadata-string-mimeType) to modify this field._
+ - Buffer `data`
 
 See [Picture functions](https://github.com/melchor629/node-flac-bindings/wiki/bindings.metadata#picture-metadata-functions).
 
@@ -286,3 +343,16 @@ The object `picutre` must be created using the Metadata API. Returns true if its
   [34]: https://xiph.org/flac/api/group__flac__format.html#gab1a1d3929a4e5a5aff2c15010742aa21
   [35]: https://xiph.org/flac/api/group__flac__format.html#ga931a0e63c0f2b31fab801e1dd693fa4e
   [36]: https://xiph.org/flac/api/group__flac__format.html#gaa9ad23f06a579d1110d61d54c8c999f0
+  [37]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga29af0ecc2a015ef22289f206bc308d80
+  [38]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga6853bcafe731b1db37105d49f3085349
+  [39]: https://xiph.org/flac/api/group__flac__metadata__object.html#gaffa16bae5e3683c983dc137fd56f0c26
+  [40]: https://xiph.org/flac/api/group__flac__metadata__object.html#gaa1a69eb95a3c17aa973466589e85f3c1
+  [41]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga794109d40ff0065659c005f1cf86d3c9
+  [42]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga8e42ac803f857eaa7814838c49a15c5f
+  [43]: https://xiph.org/flac/api/group__flac__metadata__object.html#gacd3e1b83fabc1dabccb725b2876c8f53
+  [44]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga6280327ed000ee85846a5533fd40a33b
+  [45]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga0b3aca4fbebc206cd79f13ac36f653f0
+  [46]: https://xiph.org/flac/api/group__flac__metadata__object.html#gac838116fa0e48242651944ab94bab508
+  [47]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga7dcbd38a3a71a8aa26e93a6992a8f83e
+  [48]: https://xiph.org/flac/api/group__flac__metadata__object.html#ga6bce5ee9332ea070d65482a2c1ce1c2d
+  [49]: https://xiph.org/flac/api/group__flac__metadata__object.html#gafb0449b639ba5c618826d893c2961260
