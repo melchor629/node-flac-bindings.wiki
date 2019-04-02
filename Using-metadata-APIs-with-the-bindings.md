@@ -8,7 +8,7 @@ There's three types of metadata to manipulate metadata on flacs files with the F
 
 And then, common to all, the [metadata](#metadata) API that manipulates the objects itself, not the files.
 
-**What offers the metadata0 API?** It's an easy way to only access to the StreamInfo, VorbisComment, CueSheet and Pictures metadata blocks.
+**What offers the metadata0 API?** It's an easy way to only access to the `StreamInfo`, `VorbisComment`, `CueSheet` and `Pictures` metadata blocks.
 
 **What offers the metadata1 API?** It's the easy way to read and write all metadata blocks from a file using an Iterator. Is quite efficient and uses less memory than _metadata2_ but is slow.
 
@@ -30,56 +30,57 @@ You can get metadata blocks from the file quickly with that:
 
 ```javascript
 const flac = require('flac-bindings');
-let streamInfo = flac.bindings.metadata0.get_streaminfo('a file.flac');
-let tags = flac.bindings.metadata0.get_tags('a file.flac');
-let cuesheet = flac.bindings.metadata0.get_cuesheet('a file.flac');
-let picture = flac.bindings.metadata0.get_picture('a file.flac', -1, null, null, -1, -1, -1, -1);
+let streamInfo = flac.api.metadata0.getStreaminfo('a file.flac');
+let tags = flac.api.metadata0.getTags('a file.flac');
+let cuesheet = flac.api.metadata0.getCuesheet('a file.flac');
+let picture = flac.api.metadata0.getPicture('a file.flac', -1, null, null, -1, -1, -1, -1);
 ```
 
-Easy as that. But remember, you must delete the blocks from memory (free them) when you not need them:
-
-```javascript
-flac.bindings.metadata.delete(streamInfo);
-flac.bindings.metadata.delete(tags);
-flac.bindings.metadata.delete(cuesheet);
-flac.bindings.metadata.delete(picture);
-```
+Easy as that.
 
 ## Metadata1
 
 With this iterator, things get interesting. First you must create an instance of the iterator:
 
 ```javascript
-let it = flac.bindings.metadata1.new();
+let it = flac.SimpleIterator();
 ```
 
-You should check if `it` is a valid object (aka: not a `null` object). After that, you must initialize the iterator with a file and some options:
+After that, you must initialize the iterator with a file and some options:
 
 ```javascript
-flac.bindings.metadata1.init(it, 'a file.flac', isReadOnly, shouldPreserveStats)
+it.init('a file.flac', isReadOnly, shouldPreserveStats);
 ```
 
- > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [flac.bindings.metadata1.status()][2] to know what happen.
+ > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [SimpleIterator.status()][2] to know what happen.
 
 To see how it works the last two parameters, you shold see [the flac documentation][3].
 
 If everything goes right, you can now iterate over the metadata blocks and manipulate them:
 
 ```javascript
-flac.bindings.metadata1.next(it); //Advances its pointer to the next block
-flac.bindings.metadata1.prev(it); //Backs its pointer to the previous block
-let blockType = flac.bindings.metadata1.get_block_type(it); //Gets the block type of the block to which the iterator is pointing at
-let block = flac.bindings.metadata1.get_block(it); //Gets the block to which the iterator is pointing at
+it.next(); //Advances its pointer to the next block
+it.prev(); //Backs its pointer to the previous block
+let blockType = it.getBlockType(it); //Gets the block type of the block to which the iterator is pointing at
+let block = it.getBlock(it); //Gets the block to which the iterator is pointing at
 ```
 
- > You can use [flac.bindings.metadata.MetadataTypeString][4] to get a string representation of the type of the metadata block.
+You can even use `for(... of ...)` to iterate over:
+
+```javascript
+for(let block of it) {
+    console.log(block);
+}
+```
+
+ > You can use [flac.api.metadata.MetadataTypeString][4] to get a string representation of the type of the metadata block.
 
 The block you get is _yours_ (according to the FLAC API). So you can modify it using the [metadata](#metadata) API or modifing the attributes of the block directly. But you must delete it when it is not needed anymore with the method seen in [Metadata0](#metadata0).
 
 To store any changes of a metadata block, you must call:
 
 ```javascript
-flac.bindings.metadata1.set_block(it, block, true);
+it.set_block(block, true);
 ```
 
  > The `true` value is to indicate the flac API to use padding blocks if available to be as efficient as he can.
@@ -87,31 +88,21 @@ flac.bindings.metadata1.set_block(it, block, true);
 You can insert blocks created using the [metadata](#metadata) API (_click the link after read this section, if you want_) in two ways:
 
 ```javascript
-let newBlock = flac.bindings.metadata.new(flac.bindings.metadata.MetadataType.VORBISCOMMENT);
+let newBlock = new flac.metadata.VorbisCommentMetadata();
  ... //Make some stuff using the metadata API and/or directly to the newBlock object
-flac.bindings.metadata1.set_block(it, newBlock, true); //Replaces the current block (at which the iterator points)
-flac.bindings.metadata1.insert_block_after(it, newBlock, true); //Inserts the now block after the current one, then the iterator will point to the inserted block
+it.setBlock(newBlock, true); //Replaces the current block (at which the iterator points)
+it.insertBlockAfter(newBlock, true); //Inserts the now block after the current one, then the iterator will point to the inserted block
 ```
-
-
-Easy as that. **Remember** that you must free (_delete_) the blocks using the [metadata](#metadata) API, the bindings nor flac API will do it for you :(
 
 Last thing is how to delete a block:
 
 ```javascript
-flac.bindings.metadata1.delete_block(it, true); //Deletes the current block (at which the iterator points). You cannot delete STREAMINFO blocks.
+it.deleteBlock(true); //Deletes the current block (at which the iterator points).
 ```
 
- > **Note** You cannot delete the STREAMINFO block.
+ > **Note** You cannot delete the STREAMINFO block!
 
 This replaces the current block into a PADDING block (because of that `true` at the end). If you pass a `false`, the block will be deleted and will rewrite all the flac file.
-
-Oh, I nearly forget that, you **must** delete the iterator too, when you don't need it anymore:
-
-```javascript
-flac.bindings.metadata1.delete(it);
-it = null;
-```
 
 And thats all for the Metadata1 API.
 
@@ -122,36 +113,45 @@ Let's get done with metadata2. Before start coding, you must understand that in 
 Well, let's start creating the chain and initializing it with a file:
 
 ```javascript
-let chain = flac.bindings.metadata2.chain_new();
-flac.bindings.metadata2.chain_read(chain, 'a file.flac'); //Opens the file, reads all blocks into the memory and closes the file
+let chain = flac.Chain();
+chain.read('a file.flac'); //Opens the file, reads all blocks into the memory and closes the file
 ```
 
- > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [flac.bindings.metadata2.chain_status()][6] to know what happen.
+ > **Note** Is a good practice to check whether this functions return true. That means everything is okay. If something goes wrong you can use [Chain.status()][6] to know what happen.
 
-If everything goes ok, you can now create the iterator. But optionally you can reorder and merge the padding blocks to optimize them (`flac.bindings.metadata2.chain_sort_padding(chain)` and `flac.bindings.metadata2.chain_merge_padding(chain)`). Let's see how to create and initialize the iterator:
+If everything goes ok, you can now create the iterator. But optionally you can reorder and merge the padding blocks to optimize them (`Chain.sortPadding()` and `Chain.mergePadding()`). Let's see how to create and initialize the iterator:
 
 ```javascript
-let it = flac.bindings.metadata2.iterator_new(); //Creates a new level2 iterator
-flac.bindings.metadata2.iterator_init(it, chain); //Initializes it with the chain
+let it = new Iterator(); //Creates a new level2 iterator
+it.init(chain); //Initializes it with the chain
+//or simply
+let it = chain.createIterator(); // :)
 ```
 
 To move the iterator fowards and backwards:
 
 ```javascript
-flac.bindings.metadata2.iterator_next(it); //Moves the pointer to the next block
-flac.bindings.metadata2.iterator_prev(it); //Moves the pointer to the previous block
-let blockType = flac.bindings.metadata2.iterator_get_block_type(it); //Gets the block type of the current block
-let block = flac.bindings.metadata2.iterator_get_block(it); //Gets the current block
+it.next(); //Moves the pointer to the next block
+it.prev(); //Moves the pointer to the previous block
+let blockType = it.getBlockType(); //Gets the block type of the current block
+let block = it.getBlock(it); //Gets the current block
 ```
 
- > **Note** In this metadata API the blocks you get are owned by the chain, that means that if you modify them, the changes will be reflected directly to the chain and you don't need to save it back into the iterator, as in [metadata1](#metadata1) does. Also, you cannot **delete** the object using the [metadata](#metadata) API. If you do, you can cause some serious problems, leading to a crash.
+ > **Note** In this metadata API the blocks you get are owned by the chain, that means that if you modify them, the changes will be reflected directly to the chain and you don't need to save it back into the iterator, as in [metadata1](#metadata1) does.
+
+You can even use the `for(... of ...)` to iterate over the blocks:
+
+```javascript
+for(let block of it) { ... }
+for(let block of chain.createIterator()) { ... }
+```
 
 If you want to add or replace a block, first you must create and modify it with the [metadata](#metadata) API or directly modifying the attributes, and then you can use this three methods:
 
 ```javascript
-flac.bindings.metadata2.iterator_insert_after(it, block); //Inserts after the current block, the iterator will point into this new block
-flac.bindings.metadata2.iterator_insert_before(it, block); //Inserts before the current block, the iterator will point into this new block
-flac.bindings.metadata2.iterator_set_block(it, block); //Replaces the current block with a new one
+it.insertAfter(block); //Inserts after the current block, the iterator will point into this new block
+it.insertBefore(block); //Inserts before the current block, the iterator will point into this new block
+it.setBlock(block); //Replaces the current block with a new one
 ```
 
  > **Note** The blocks, once added/replaced into the iterator, will be propiety of the chain. That means that you don't need to delete them, and any changes you do on them will be reflected directly in the chain.
@@ -160,24 +160,17 @@ flac.bindings.metadata2.iterator_set_block(it, block); //Replaces the current bl
 To delete a block:
 
 ```javascript
-flac.bindings.metadata2.iterator_delete_block(it, true); //Deletes the block that the iterator points at. The iterator points to the padding block created, or just the previous one
+it.delete_block(true); //Deletes the block that the iterator points at. The iterator points to the padding block created, or just the previous one
 ```
 
  > The `true` value is to indicate the flac API to replace with a padding block. If `false` is provided, then it will be deleted and the iterator will point to the previous block.
  > **Note** Any references to the block deleted will be invalid, so make sure that you don't use them anymore, otherwise node could crash or do wierd things.
 
-When you are done with the iterator, you must delete it:
-
-```javascript
-flac.bindings.metadata2.iterator_delete(it); //Deletes the iterator, but not the chain
-it = null;
-```
-
 Once done that, you can always reorder and/or merge padding blocks again:
 
 ```javascript
-flac.bindings.metadata2.chain_sort_padding(chain);
-flac.bindings.metadata2.chain_merge_padding(chain);
+chain.sortPadding();
+chain.mergePadding();
 ```
 
  > **Note** Calling one or both methods will invalidate any iterator. Ensure that you don't have any iterator created before calling any of these methods.
@@ -185,17 +178,10 @@ flac.bindings.metadata2.chain_merge_padding(chain);
 And finally you can save all changes:
 
 ```javascript
-flac.bindings.metadata2.chain_write(chain, usePadding, shouldPreserveStats);
+chain.write(usePadding, shouldPreserveStats);
 ```
 
 To see how it works the last two parameters, you shold see [the flac documentation][5].
-
-And don't forget to delete the chain when you are done:
-
-```javascript
-flac.bindings.metadata2.chain_delete(chain);
-chain = null;
-```
 
  > **Note** All references to blocks that were owned by the chain will become invalid. Ensure to not use them anymore or node could crash.
 
@@ -207,83 +193,70 @@ In general, most of the attributes of the C structs can be modified directly wit
 First, the objects must be created using the API, you cannot simply create a JS Object and pass it to the API, it won't let you go. When creating the object, you must tell the kind of it ([see the possible types][8])
 
 ```javascript
-let block = flac.bindings.metadata.new(flac.bindings.format.MetadataType.VORBISCOMMENT); //Creates a new metadata block of type VorbisComment
+let block = new flac.api.metadata.VorbisCommentMetadata(); //Creates a new metadata block of type VorbisComment
 ```
 
 The objects can be cloned:
 
 ```javascript
-let clonedBlock = flac.bindings.metadata.clone(block);
-```
-
-The objects must be deleted when not needed (except when using with the [metadata2](#metadata2) API, _remember why?_):
-
-```javascript
-flac.bindings.metadata.delete(clonedBlock);
-clonedBlock = null;
+let clonedBlock = block.clone();
 ```
 
 To get things clear, when you read _modify the object directly_, it means:
 
 ```javascript
-let block = flac.bindings.metadata.new(flac.bindings.format.MetadataType.CUESHEET);
-block.media_catalog_number = "ANUMBERFORTHECATALOG123";
-block.lead_in = 120;
-block.is_cd = true;
+let block = new flac.api.metadata.CueSheetMetadata();
+block.mediaCatalogNumber = "ANUMBERFORTHECATALOG123";
+block.leadIn = 120;
+block.isCd = true;
   ...
 ```
 
-It means access to the object directly and modify the attributes directly, because it is possible in some attributes. Remember, all changes done here will be changed in the associated C struct, so you (nor the bindings internally) don't need to call any special methods to make effective this changes.
-
-For this reason and optimisation and etc., all the metadata objects needed in the whole bindings must be created using the method showed before. And also is why you **never, never, never** can modify the `_ptr` attribute of the objects, otherwise you will loose the reference of the C struct and bad things could happen.
+It means access to the object directly and modify the attributes directly, because it is possible in almost all attributes. Remember, all changes done here will be reflected in the C struct counterpart, so you (nor the bindings internally) don't need to call any special methods to make effective this changes.
 
 The below sections is to get clear with the functions of the metadata API, to know what you can do to modify the attributes that cannot be modified directly.
 
 ### Application metadata objects
 
-According to the API, you cannot modify the `data` attribute directly, you must use the function:
+According to the API, you cannot modify the `data` attribute directly, you must use a function. Well, in the JS, you can do it, internally the function is called for you:
 
 ```javascript
-flac.bindings.metadata.application_set_data(applicationBlock, data); //data must be a buffer
+applicationBlock.data = newData; //data must be a buffer
 ```
 
 ### SeekTable metadata objects
 
 To add, delete or modify points in the seek table, you must use the following functions:
 
-  - [`flac.bindings.metadata.seektable_resize_points`][9]
-  - [`flac.bindings.metadata.seektable_set_point`][10]
-  - [`flac.bindings.metadata.seektable_insert_point`][11]
-  - [`flac.bindings.metadata.seektable_delete_point`][12]
-  - [`flac.bindings.metadata.seektable_is_legal`][13]
-  - [`flac.bindings.metadata.seektable_template_append_placeholders`][14]
-  - [`flac.bindings.metadata.seektable_template_append_point`][15]
-  - [`flac.bindings.metadata.seektable_template_append_points`][16]
-  - [`flac.bindings.metadata.seektable_template_append_spaced_points`][17]
-  - [`flac.bindings.metadata.seektable_template_append_spaced_points_by_samples`][18]
-  - [`flac.bindings.metadata.seektable_template_sort`][19]
+  - [`SeekTableMetadata.resizePoints`][9]
+  - [`SeekTableMetadata.setPoint`][10]
+  - [`SeekTableMetadata.insertPoint`][11]
+  - [`SeekTableMetadata.deletePoint`][12]
+  - [`SeekTableMetadata.isLegal`][13]
+  - [`SeekTableMetadata.templateAppendPlaceholders`][14]
+  - [`SeekTableMetadata.templateAppendPoint`][15]
+  - [`SeekTableMetadata.templateAppendPoints`][16]
+  - [`SeekTableMetadata.templateAppendSpacedPoints`][17]
+  - [`SeekTableMetadata.templateAppendSpacedPointsBySamples`][18]
+  - [`SeekTableMetadata.templateSort`][19]
 
 Read carefully how they work (on the C documentation) and how to use it (on the Wiki documentation).
 
 ### VorbisComment metadata objects
 
-A VorbisComment is a list of entries and a vendor entry. You cannot modify any of these attributes directly, but the API provides functions to alter them.
-
-To modify the vendor entry, you must use:
-
-  - [`flac.bindings.metadata.vorbiscomment_set_vendor_string`][20]
+A VorbisComment is a list of entries and a vendor entry. You cannot modify the entries directly, but the vendor string is possible to be modified directly (in JS).
 
 To insert, delete, resize, replace the entries list, here is a list of functions available:
 
-  - [`flac.bindings.metadata.vorbiscomment_resize_comments`][21]
-  - [`flac.bindings.metadata.vorbiscomment_set_comment`][22]
-  - [`flac.bindings.metadata.vorbiscomment_insert_comment`][23]
-  - [`flac.bindings.metadata.vorbiscomment_append_comment`][24]
-  - [`flac.bindings.metadata.vorbiscomment_replace_comment`][25]
-  - [`flac.bindings.metadata.vorbiscomment_delete_comment`][26]
-  - [`flac.bindings.metadata.vorbiscomment_find_entry_from`][27]
-  - [`flac.bindings.metadata.vorbiscomment_remove_entry_matching`][28]
-  - [`flac.bindings.metadata.vorbiscomment_remove_entries_matching`][29]
+  - [`VorbisCommentMetadata.resizeComments`][21]
+  - [`VorbisCommentMetadata.setComment`][22]
+  - [`VorbisCommentMetadata.insertComment`][23]
+  - [`VorbisCommentMetadata.appendComment`][24]
+  - [`VorbisCommentMetadata.replaceComment`][25]
+  - [`VorbisCommentMetadata.deleteComment`][26]
+  - [`VorbisCommentMetadata.findEntryFrom`][27]
+  - [`VorbisCommentMetadata.removeEntryMatching`][28]
+  - [`VorbisCommentMetadata.removeEntriesMatching`][29]
 
 ### CueSheet metadata objects
 
@@ -291,46 +264,37 @@ In a CueSheet object, you can modify everything except the list of CueSheet trac
 
 To add, replace and delete tracks to the list you can use:
 
-  - [`flac.bindings.metadata.cuesheet_resize_tracks`][30]
-  - [`flac.bindings.metadata.cuesheet_set_track`][31]
-  - [`flac.bindings.metadata.cuesheet_insert_track`][32]
-  - [`flac.bindings.metadata.cuesheet_insert_blank_track`][33]
-  - [`flac.bindings.metadata.cuesheet_delete_track`][34]
+  - [`CueSheetMetadata.resizeTracks`][30]
+  - [`CueSheetMetadata.setTrack`][31]
+  - [`CueSheetMetadata.insertTrack`][32]
+  - [`CueSheetMetadata.insertBlankTrack`][33]
+  - [`CueSheetMetadata.deleteTrack`][34]
 
 To add, replace and delete indices in the indices list of a track, first you must create a CueSheet track, modify what you want (and can) and then store the track in the CueSheet object, and then use:
 
-  - [`flac.bindings.metadata.cuesheet_track_resize_indices`][35]
-  - [`flac.bindings.metadata.cuesheet_track_insert_index`][36]
-  - [`flac.bindings.metadata.cuesheet_track_insert_blank_index`][37]
-  - [`flac.bindings.metadata.cuesheet_track_delete_index`][38]
-
-I didn't mention how to create a CueSheet track to modify it and then adding it to the CueSheet metadata object. Here is how:
-
-  - [`flac.bindings.metadata.cuesheet_track_new`][39]
-  - [`flac.bindings.metadata.cuesheet_track_clone`][40]
+  - [`CueSheetMetadata.trackResizeIndices`][35]
+  - [`CueSheetMetadata.trackInsertIndex`][36]
+  - [`CueSheetMetadata.trackInsertBlankIndex`][37]
+  - [`CueSheetMetadata.trackDeleteIndex`][38]
 
 At last, you can check if the CueSheet metadata object is valid with:
 
-  - [`flac.bindings.metadata.cuesheet_is_legal`][41]
+  - [`CueSheetMetadata.isLegal`][41]
 
 ### Picture metadata objects
 
-The picture metadata objects can modify the size, the depth and colors (o _colours_) attributes directly, but the MIME type, the description and the image data don't. To modify them, you can use:
-
-  - [`flac.bindings.metadata.picture_set_mime_type`][42]
-  - [`flac.bindings.metadata.picture_set_description`][43]
-  - [`flac.bindings.metadata.picture_set_data`][44]
+The picture metadata attributes can be modified directly. The corresponding function in the C API will be called if needed.
 
 You can check if the picture object is valid or not with:
 
-  - [`flac.bindings.metadata.picture_is_legal`][45]
+  - [`Picture.islegal`][45]
 
 ## An example
 
 This is an example of how to use (a bit) the [metadata1](#metadata1) API with the [metadata](#metadata) API to iterate over the blocks of a FLAC file, append an Application block and modify the VorbisComment block. Is not a very complete example, but maybe it helps you a bit:
 
 ```javascript
-const flapa = require('./index'); //You must use here require('flac-bindings'); This file is a test of mine
+const flac = require('./index'); //You must use here require('flac-bindings'); This file is a test of mine
 const fs = require('fs');
 const Buffer = require('buffer').Buffer;
 
@@ -341,33 +305,29 @@ const Buffer = require('buffer').Buffer;
     rs.on('end', cbk);
 })(() => {
     //When it is done copying, it will call this block of code
-    let it = flapa.bindings.metadata1.new();
-    flapa.bindings.metadata1.init(it, "test.flac", false, false);
-    console.log(flapa.bindings.metadata1.SimpleIteratorStatusString[flapa.bindings.metadata1.status(it)]);
+    let it = flac.api.SimpleIterator();
+    it.init("test.flac", false, false);
+    console.log(flac.api.SimpleIterator.SimpleIteratorStatusString[it.status()]);
 
     do {
-        console.log(flapa.bindings.format.MetadataTypeString[flapa.bindings.metadata1.get_block_type(it)]);
-        console.log(require('util').inspect(flapa.bindings.metadata1.get_block(it)));
+        console.log(flac.api.format.MetadataTypeString[it.getBlockType()]);
+        console.log(it.getBlock());
         console.log("");
-    } while(flapa.bindings.metadata1.next(it));
+    } while(it.next());
 
-    flapa.bindings.metadata1.prev(it);
-    let obj = flapa.bindings.metadata.new(flapa.bindings.format.MetadataType.APPLICATION);
+    it.prev();
+    let obj = new flac.api.metadata.ApplicationMetadata();
     console.log(obj);
-    flapa.bindings.metadata.application_set_data(obj, Buffer.alloc(16, 0xAF));
-    flapa.bindings.metadata1.insert_block_after(it, obj, true);
-    flapa.bindings.metadata.delete(obj);
+    obj.data = Buffer.alloc(16, 0xAF);
+    it.insertBlockAfter(obj, true);
 
-    flapa.bindings.metadata1.prev(it);
-    flapa.bindings.metadata1.prev(it);
+    it.prev();
+    it.prev();
 
-    obj = flapa.bindings.metadata1.get_block(it);
-    console.log(flapa.bindings.metadata.vorbiscomment_insert_comment(obj, obj.comments.length - 1, "DESCRIPTION=Maqui note"));
-    console.log(flapa.bindings.metadata1.set_block(it, obj, true));
+    obj = it.getBlock();
+    console.log(obj.insertComment(obj.comments.length - 1, "DESCRIPTION=Maqui note"));
+    console.log(it.setBlock(obj, true));
     console.log(obj); //You will notice here that the modifications to the block are visible in the console.log :)
-    flapa.bindings.metadata.delete(obj);
-
-    flapa.bindings.metadata1.delete(it);
 });
 ```
 
