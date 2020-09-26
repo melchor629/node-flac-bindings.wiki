@@ -3,7 +3,6 @@ Sections
 
 > Almost all of the documentation is outdated. The TS typings can help you go through...
 
- - [load](https://github.com/melchor629/node-flac-bindings/wiki/load)
  - [bindings.encoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.encoder)
  - [bindings.decoder](https://github.com/melchor629/node-flac-bindings/wiki/bindings.decoder)
  - [bindings.format](https://github.com/melchor629/node-flac-bindings/wiki/bindings.format)
